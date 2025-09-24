@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+          interpretation = `<strong>Вопрос:</strong> ${question}<br><br><em>«${oracle}»</em>`;
+          break;
+
+        case 'runes':
+          const runeCount = Math.floor(Math.random() * 3) + 1; // 1–3
+          const runes = getRandomItems(RUNES, runeCount);
+          title = `Руны (${runeCount})`;
+          cards = runes.map(r => createCardElement(r.name, r.meaning, true));
+          interpretation = `<strong>Вопрос:</strong> ${question}<br><br>` +
+            runes.map(r => `<strong>${r.name}:</strong> ${r.meaning}`).join('<br>');
+          break;
+
+        default:
+          return;
+      }
+
+      // Сохраняем в localStorage
+      const readingData = { type, question, title, interpretation, timestamp: new Date().toLocaleString() };
+      localStorage.setItem('lastReading', JSON.stringify(readingData));
+
+      // Отображаем результат
+      resultTitle.textContent = title;
+      spreadContainer.innerHTML = '';
+      spreadContainer.append(...cards);
+      interpretationEl.innerHTML = interpretation;
+
+      formSection.style.display = 'none';
+      resultSection.style.display = 'block';
+    }
+
+    // Загрузка последнего расклада при старте
+    window.addEventListener('load', () => {
+      const lastReading = localStorage.getItem('lastReading');
+      if (lastReading) {
+        const data = JSON.parse(lastReading);
+        resultTitle.textContent = data.title;
+        interpretationEl.innerHTML = data.interpretation;
+        // Имитация карт (без анимации)
+        const dummyCards = data.interpretation.split('<br>').filter(line => line.includes(':')).map(line => {
+          const match = line.match(/<strong>(.*?)<\/strong>: (.*)/);
+          if (match) {
+            return createCardElement(match[1], match[2], true);
+          }
+          return createCardElement("Карта", line, true);
+        });
+        spreadContainer.innerHTML = '';
+        spreadContainer.append(...dummyCards);
+        formSection.style.display = 'none';
+        resultSection.style.display = 'block';
+      }
+    });
+
+    // ===== ОБРАБОТЧИКИ СОБЫТИЙ =====
+    castBtn.addEventListener('click', () => {
+      const type = divinationType.value;
+      performReading(type);
+    });
+
+    newReadingBtn.addEventListener('click', () => {
+      formSection.style.display = 'block';
+      resultSection.style.display = 'none';
+      questionInput.value = '';
+    });
+  </script>
+</body>
+</html>
